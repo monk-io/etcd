@@ -1,0 +1,67 @@
+namespace: etcd
+
+example:
+  defines: runnable
+  inherits: etcd/base
+  metadata:
+    name: etcd Component Example
+    description: |
+      Minimal single-member etcd example that inherits the reusable component.
+      etcd has no external backing service to wire; this example proves the
+      component can run with persistent storage and a generated root password.
+    tags: etcd, key-value, component, example, single-node
+    website: https://etcd.io/
+    source: https://github.com/etcd-io/etcd
+    publisher: monk.io
+    icon: https://github.com/etcd-io/etcd/raw/main/logos/etcd-horizontal-color.svg
+    private: false
+  variables:
+    member-name:
+      type: string
+      env: ETCD_NAME
+      value: example
+      description: Unique etcd member name used by the component example.
+    example-host:
+      type: string
+      value: <- connection-hostname("self")
+      description: Monk connection hostname for the example member.
+    advertise-client-urls:
+      type: string
+      env: ETCD_ADVERTISE_CLIENT_URLS
+      value: <- `http://${example-host}:${client-port}`
+      description: Client URL advertised by the example member through Monk networking.
+    initial-advertise-peer-urls:
+      type: string
+      env: ETCD_INITIAL_ADVERTISE_PEER_URLS
+      value: <- `http://${example-host}:${peer-port}`
+      description: Peer URL advertised by the example member through Monk networking.
+    initial-cluster:
+      type: string
+      env: ETCD_INITIAL_CLUSTER
+      value: <- `example=http://${example-host}:${peer-port}`
+      description: Single-member initial cluster map for the component example.
+    initial-cluster-token:
+      type: string
+      env: ETCD_INITIAL_CLUSTER_TOKEN
+      value: etcd-example
+      description: Cluster token used by the single-member component example.
+    root-password:
+      type: string
+      env: ETCD_ROOT_PASSWORD
+      value: <- random-uuid
+      description: Sensitive generated etcd root password for the component example.
+    data-volume-name:
+      type: string
+      value: etcd-example
+      description: Monk volume subdirectory used for component example data.
+  connections:
+    self:
+      target: etcd/example
+      service: peer
+      description: Self connection used to derive the example member peer hostname.
+  checks:
+    readiness:
+      code: tcp-check-service("etcd/example", "client")
+      period: 10
+      initialDelay: 20
+      attempts: 30

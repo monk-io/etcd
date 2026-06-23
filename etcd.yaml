@@ -1,0 +1,121 @@
+namespace: etcd
+
+base:
+  defines: runnable
+  metadata:
+    name: etcd
+    description: |
+      Reusable etcd member component for Monk applications. etcd is a
+      self-contained distributed key-value store and does not require a backing
+      database, cache, queue, object store, search service, or model runtime.
+      Inheriting templates should wire peer members through Monk connections
+      and choose either a generated root password for secured deployments or
+      explicit local-only no-auth mode for throwaway verification.
+    tags: etcd, key-value, distributed-database, coordination, raft, component
+    website: https://etcd.io/
+    source: https://github.com/etcd-io/etcd
+    publisher: monk.io
+    icon: https://github.com/etcd-io/etcd/raw/main/logos/etcd-horizontal-color.svg
+    private: false
+  variables:
+    etcd-image-tag:
+      type: string
+      value: "3.6.4"
+      description: Public Docker Hub bitnamilegacy/etcd image tag to run.
+    member-name:
+      type: string
+      env: ETCD_NAME
+      value: etcd
+      description: Unique etcd member name used in the cluster membership list.
+    client-port:
+      type: int
+      value: 2379
+      description: etcd client API port inside the Monk network.
+    peer-port:
+      type: int
+      value: 2380
+      description: etcd peer replication port inside the Monk network.
+    listen-client-urls:
+      type: string
+      env: ETCD_LISTEN_CLIENT_URLS
+      value: <- `http://0.0.0.0:${client-port}`
+      description: Addresses etcd listens on for client API requests inside the container.
+    listen-peer-urls:
+      type: string
+      env: ETCD_LISTEN_PEER_URLS
+      value: <- `http://0.0.0.0:${peer-port}`
+      description: Addresses etcd listens on for peer replication traffic inside the container.
+    advertise-client-urls:
+      type: string
+      env: ETCD_ADVERTISE_CLIENT_URLS
+      value: ""
+      description: Client URLs advertised to other workloads. Inheriting templates should set this from Monk connection hostnames.
+    initial-advertise-peer-urls:
+      type: string
+      env: ETCD_INITIAL_ADVERTISE_PEER_URLS
+      value: ""
+      description: Peer URLs advertised for initial cluster bootstrap. Inheriting templates should set this from Monk connection hostnames.
+    initial-cluster:
+      type: string
+      env: ETCD_INITIAL_CLUSTER
+      value: ""
+      description: Comma-separated initial cluster membership map. Inheriting templates must provide member peer URLs.
+    initial-cluster-state:
+      type: string
+      env: ETCD_INITIAL_CLUSTER_STATE
+      value: new
+      description: Initial cluster state used by etcd during bootstrap.
+    initial-cluster-token:
+      type: string
+      env: ETCD_INITIAL_CLUSTER_TOKEN
+      value: etcd-cluster
+      description: Cluster token that distinguishes this etcd cluster from other clusters.
+    data-dir:
+      type: string
+      env: ETCD_DATA_DIR
+      value: /bitnami/etcd/data
+      description: etcd data directory inside the container.
+    data-volume-name:
+      type: string
+      value: etcd
+      description: Monk volume subdirectory used for persistent etcd member data.
+    root-password:
+      type: string
+      env: ETCD_ROOT_PASSWORD
+      value: ""
+      description: Sensitive etcd root password. Inheriting secure templates must set a generated value or secret("etcd-root-password") using a plain secret name.
+    allow-none-authentication:
+      type: string
+      env: ALLOW_NONE_AUTHENTICATION
+      value: "no"
+      description: Set "yes" only for local-only verification when etcd authentication is intentionally disabled.
+    log-level:
+      type: string
+      env: ETCD_LOG_LEVEL
+      value: info
+      description: etcd log verbosity.
+    etcdctl-api:
+      type: int
+      env: ETCDCTL_API
+      value: 3
+      description: etcdctl API version exposed for images that include etcdctl.
+  containers:
+    etcd:
+      image: bitnamilegacy/etcd
+      image-tag: <- $etcd-image-tag
+      restart: unless-stopped
+      paths:
+        - <- `${volume-path}/${data-volume-name}:/bitnami/etcd`
+  services:
+    client:
+      container: etcd
+      port: <- $client-port
+      protocol: tcp
+      publish: false
+      description: Private etcd v3 client API endpoint for applications and health checks.
+    peer:
+      container: etcd
+      port: <- $peer-port
+      protocol: tcp
+      publish: false
+      description: Private etcd peer replication endpoint used only by cluster members.
