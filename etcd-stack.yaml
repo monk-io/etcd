@@ -1,0 +1,543 @@
+namespace: etcd
+
+stack-member1:
+  defines: runnable
+  inherits: etcd/base
+  metadata:
+    name: etcd Stack Member 1
+    description: Production-oriented private etcd cluster member one. It stores persistent data and is reachable only through Monk private services.
+    tags: etcd, key-value, distributed-database, raft, standalone, production
+    website: https://etcd.io/
+    source: https://github.com/etcd-io/etcd
+    publisher: monk.io
+    icon: https://github.com/etcd-io/etcd/raw/main/logos/etcd-horizontal-color.svg
+    private: false
+  variables:
+    member-name:
+      type: string
+      env: ETCD_NAME
+      value: stack-member1
+      description: Unique etcd member name for production stack member one.
+    member1-host:
+      type: string
+      value: <- connection-hostname("member1")
+      description: Monk connection hostname for production member one.
+    member2-host:
+      type: string
+      value: <- connection-hostname("member2")
+      description: Monk connection hostname for production member two.
+    member3-host:
+      type: string
+      value: <- connection-hostname("member3")
+      description: Monk connection hostname for production member three.
+    advertise-client-urls:
+      type: string
+      env: ETCD_ADVERTISE_CLIENT_URLS
+      value: <- `http://${member1-host}:${client-port}`
+      description: Client URL advertised by production member one.
+    initial-advertise-peer-urls:
+      type: string
+      env: ETCD_INITIAL_ADVERTISE_PEER_URLS
+      value: <- `http://${member1-host}:${peer-port}`
+      description: Peer URL advertised by production member one.
+    initial-cluster:
+      type: string
+      env: ETCD_INITIAL_CLUSTER
+      value: <- `stack-member1=http://${member1-host}:${peer-port},stack-member2=http://${member2-host}:${peer-port},stack-member3=http://${member3-host}:${peer-port}`
+      description: Three-member initial cluster map for the production stack.
+    initial-cluster-token:
+      type: string
+      env: ETCD_INITIAL_CLUSTER_TOKEN
+      value: etcd-stack
+      description: Cluster token used by the production stack.
+    root-password:
+      type: string
+      env: ETCD_ROOT_PASSWORD
+      value: <- random-uuid
+      description: Sensitive generated etcd root password for production member one. Inheriting stacks that need stable credentials should set secret("etcd-root-password").
+    data-volume-name:
+      type: string
+      value: etcd-stack-member1
+      description: Monk volume subdirectory used for production member one data.
+  connections:
+    member1:
+      target: etcd/stack-member1
+      service: peer
+      description: Private peer service for production member one.
+    member2:
+      target: etcd/stack-member2
+      service: peer
+      description: Private peer service for production member two.
+    member3:
+      target: etcd/stack-member3
+      service: peer
+      description: Private peer service for production member three.
+  checks:
+    readiness:
+      code: tcp-check-service("etcd/stack-member1", "client")
+      period: 10
+      initialDelay: 30
+      attempts: 40
+
+stack-member2:
+  defines: runnable
+  inherits: etcd/base
+  metadata:
+    name: etcd Stack Member 2
+    description: Production-oriented private etcd cluster member two. It stores persistent data and is reachable only through Monk private services.
+    tags: etcd, key-value, distributed-database, raft, standalone, production
+    website: https://etcd.io/
+    source: https://github.com/etcd-io/etcd
+    publisher: monk.io
+    icon: https://github.com/etcd-io/etcd/raw/main/logos/etcd-horizontal-color.svg
+    private: false
+  variables:
+    member-name:
+      type: string
+      env: ETCD_NAME
+      value: stack-member2
+      description: Unique etcd member name for production stack member two.
+    member1-host:
+      type: string
+      value: <- connection-hostname("member1")
+      description: Monk connection hostname for production member one.
+    member2-host:
+      type: string
+      value: <- connection-hostname("member2")
+      description: Monk connection hostname for production member two.
+    member3-host:
+      type: string
+      value: <- connection-hostname("member3")
+      description: Monk connection hostname for production member three.
+    advertise-client-urls:
+      type: string
+      env: ETCD_ADVERTISE_CLIENT_URLS
+      value: <- `http://${member2-host}:${client-port}`
+      description: Client URL advertised by production member two.
+    initial-advertise-peer-urls:
+      type: string
+      env: ETCD_INITIAL_ADVERTISE_PEER_URLS
+      value: <- `http://${member2-host}:${peer-port}`
+      description: Peer URL advertised by production member two.
+    initial-cluster:
+      type: string
+      env: ETCD_INITIAL_CLUSTER
+      value: <- `stack-member1=http://${member1-host}:${peer-port},stack-member2=http://${member2-host}:${peer-port},stack-member3=http://${member3-host}:${peer-port}`
+      description: Three-member initial cluster map for the production stack.
+    initial-cluster-token:
+      type: string
+      env: ETCD_INITIAL_CLUSTER_TOKEN
+      value: etcd-stack
+      description: Cluster token used by the production stack.
+    root-password:
+      type: string
+      env: ETCD_ROOT_PASSWORD
+      value: <- random-uuid
+      description: Sensitive generated etcd root password for production member two. Inheriting stacks that need stable credentials should set secret("etcd-root-password").
+    data-volume-name:
+      type: string
+      value: etcd-stack-member2
+      description: Monk volume subdirectory used for production member two data.
+  connections:
+    member1:
+      target: etcd/stack-member1
+      service: peer
+      description: Private peer service for production member one.
+    member2:
+      target: etcd/stack-member2
+      service: peer
+      description: Private peer service for production member two.
+    member3:
+      target: etcd/stack-member3
+      service: peer
+      description: Private peer service for production member three.
+  checks:
+    readiness:
+      code: tcp-check-service("etcd/stack-member2", "client")
+      period: 10
+      initialDelay: 30
+      attempts: 40
+
+stack-member3:
+  defines: runnable
+  inherits: etcd/base
+  metadata:
+    name: etcd Stack Member 3
+    description: Production-oriented private etcd cluster member three. It stores persistent data and is reachable only through Monk private services.
+    tags: etcd, key-value, distributed-database, raft, standalone, production
+    website: https://etcd.io/
+    source: https://github.com/etcd-io/etcd
+    publisher: monk.io
+    icon: https://github.com/etcd-io/etcd/raw/main/logos/etcd-horizontal-color.svg
+    private: false
+  variables:
+    member-name:
+      type: string
+      env: ETCD_NAME
+      value: stack-member3
+      description: Unique etcd member name for production stack member three.
+    member1-host:
+      type: string
+      value: <- connection-hostname("member1")
+      description: Monk connection hostname for production member one.
+    member2-host:
+      type: string
+      value: <- connection-hostname("member2")
+      description: Monk connection hostname for production member two.
+    member3-host:
+      type: string
+      value: <- connection-hostname("member3")
+      description: Monk connection hostname for production member three.
+    advertise-client-urls:
+      type: string
+      env: ETCD_ADVERTISE_CLIENT_URLS
+      value: <- `http://${member3-host}:${client-port}`
+      description: Client URL advertised by production member three.
+    initial-advertise-peer-urls:
+      type: string
+      env: ETCD_INITIAL_ADVERTISE_PEER_URLS
+      value: <- `http://${member3-host}:${peer-port}`
+      description: Peer URL advertised by production member three.
+    initial-cluster:
+      type: string
+      env: ETCD_INITIAL_CLUSTER
+      value: <- `stack-member1=http://${member1-host}:${peer-port},stack-member2=http://${member2-host}:${peer-port},stack-member3=http://${member3-host}:${peer-port}`
+      description: Three-member initial cluster map for the production stack.
+    initial-cluster-token:
+      type: string
+      env: ETCD_INITIAL_CLUSTER_TOKEN
+      value: etcd-stack
+      description: Cluster token used by the production stack.
+    root-password:
+      type: string
+      env: ETCD_ROOT_PASSWORD
+      value: <- random-uuid
+      description: Sensitive generated etcd root password for production member three. Inheriting stacks that need stable credentials should set secret("etcd-root-password").
+    data-volume-name:
+      type: string
+      value: etcd-stack-member3
+      description: Monk volume subdirectory used for production member three data.
+  connections:
+    member1:
+      target: etcd/stack-member1
+      service: peer
+      description: Private peer service for production member one.
+    member2:
+      target: etcd/stack-member2
+      service: peer
+      description: Private peer service for production member two.
+    member3:
+      target: etcd/stack-member3
+      service: peer
+      description: Private peer service for production member three.
+  checks:
+    readiness:
+      code: tcp-check-service("etcd/stack-member3", "client")
+      period: 10
+      initialDelay: 30
+      attempts: 40
+
+stack:
+  defines: process-group
+  metadata:
+    name: etcd Standalone Stack
+    description: |
+      Secure production-oriented standalone etcd cluster with three private
+      members, persistent storage, and generated root passwords. No host port or
+      ingress is exposed by default; applications should consume the private
+      Monk client service through explicit connections.
+    tags: etcd, key-value, distributed-database, raft, standalone, production
+    website: https://etcd.io/
+    source: https://github.com/etcd-io/etcd
+    publisher: monk.io
+    icon: https://github.com/etcd-io/etcd/raw/main/logos/etcd-horizontal-color.svg
+    private: false
+  runnable-list:
+    - etcd/stack-member1
+    - etcd/stack-member2
+    - etcd/stack-member3
+
+stack-local-member1:
+  defines: runnable
+  inherits: etcd/base
+  metadata:
+    name: etcd Local Stack Member 1
+    description: Local verification etcd member one. It publishes the client API on a non-privileged host port for an external health check.
+    tags: etcd, key-value, distributed-database, raft, standalone, local
+    website: https://etcd.io/
+    source: https://github.com/etcd-io/etcd
+    publisher: monk.io
+    icon: https://github.com/etcd-io/etcd/raw/main/logos/etcd-horizontal-color.svg
+    private: false
+  variables:
+    member-name:
+      type: string
+      env: ETCD_NAME
+      value: stack-local-member1
+      description: Unique etcd member name for local stack member one.
+    member1-host:
+      type: string
+      value: <- connection-hostname("member1")
+      description: Monk connection hostname for local member one.
+    member2-host:
+      type: string
+      value: <- connection-hostname("member2")
+      description: Monk connection hostname for local member two.
+    member3-host:
+      type: string
+      value: <- connection-hostname("member3")
+      description: Monk connection hostname for local member three.
+    advertise-client-urls:
+      type: string
+      env: ETCD_ADVERTISE_CLIENT_URLS
+      value: <- `http://${member1-host}:${client-port}`
+      description: Client URL advertised by local member one.
+    initial-advertise-peer-urls:
+      type: string
+      env: ETCD_INITIAL_ADVERTISE_PEER_URLS
+      value: <- `http://${member1-host}:${peer-port}`
+      description: Peer URL advertised by local member one.
+    initial-cluster:
+      type: string
+      env: ETCD_INITIAL_CLUSTER
+      value: <- `stack-local-member1=http://${member1-host}:${peer-port},stack-local-member2=http://${member2-host}:${peer-port},stack-local-member3=http://${member3-host}:${peer-port}`
+      description: Three-member initial cluster map for the local verification stack.
+    initial-cluster-token:
+      type: string
+      env: ETCD_INITIAL_CLUSTER_TOKEN
+      value: etcd-stack-local
+      description: Cluster token used by the local verification stack.
+    allow-none-authentication:
+      type: string
+      env: ALLOW_NONE_AUTHENTICATION
+      value: "yes"
+      description: Local-only setting that disables etcd authentication for external verification.
+    root-password:
+      type: string
+      env: ETCD_ROOT_PASSWORD
+      value: ""
+      description: Sensitive etcd root password intentionally empty only because this local verification flavor enables no-auth mode.
+    data-volume-name:
+      type: string
+      value: etcd-stack-local-member1
+      description: Monk volume subdirectory used for local member one data.
+  connections:
+    member1:
+      target: etcd/stack-local-member1
+      service: peer
+      description: Private peer service for local member one.
+    member2:
+      target: etcd/stack-local-member2
+      service: peer
+      description: Private peer service for local member two.
+    member3:
+      target: etcd/stack-local-member3
+      service: peer
+      description: Private peer service for local member three.
+  services:
+    client:
+      container: etcd
+      port: <- $client-port
+      protocol: tcp
+      publish: true
+      host-port: 12379
+      description: Local published etcd client API endpoint used for external verification.
+    peer:
+      container: etcd
+      port: <- $peer-port
+      protocol: tcp
+      publish: false
+      description: Private local etcd peer replication endpoint for member one.
+  checks:
+    readiness:
+      code: http-get-service("etcd/stack-local-member1", "client", "/health") get-member("status") 200 eq?
+      period: 10
+      initialDelay: 30
+      attempts: 40
+
+stack-local-member2:
+  defines: runnable
+  inherits: etcd/base
+  metadata:
+    name: etcd Local Stack Member 2
+    description: Local verification etcd member two. It remains private and participates in the three-member cluster.
+    tags: etcd, key-value, distributed-database, raft, standalone, local
+    website: https://etcd.io/
+    source: https://github.com/etcd-io/etcd
+    publisher: monk.io
+    icon: https://github.com/etcd-io/etcd/raw/main/logos/etcd-horizontal-color.svg
+    private: false
+  variables:
+    member-name:
+      type: string
+      env: ETCD_NAME
+      value: stack-local-member2
+      description: Unique etcd member name for local stack member two.
+    member1-host:
+      type: string
+      value: <- connection-hostname("member1")
+      description: Monk connection hostname for local member one.
+    member2-host:
+      type: string
+      value: <- connection-hostname("member2")
+      description: Monk connection hostname for local member two.
+    member3-host:
+      type: string
+      value: <- connection-hostname("member3")
+      description: Monk connection hostname for local member three.
+    advertise-client-urls:
+      type: string
+      env: ETCD_ADVERTISE_CLIENT_URLS
+      value: <- `http://${member2-host}:${client-port}`
+      description: Client URL advertised by local member two.
+    initial-advertise-peer-urls:
+      type: string
+      env: ETCD_INITIAL_ADVERTISE_PEER_URLS
+      value: <- `http://${member2-host}:${peer-port}`
+      description: Peer URL advertised by local member two.
+    initial-cluster:
+      type: string
+      env: ETCD_INITIAL_CLUSTER
+      value: <- `stack-local-member1=http://${member1-host}:${peer-port},stack-local-member2=http://${member2-host}:${peer-port},stack-local-member3=http://${member3-host}:${peer-port}`
+      description: Three-member initial cluster map for the local verification stack.
+    initial-cluster-token:
+      type: string
+      env: ETCD_INITIAL_CLUSTER_TOKEN
+      value: etcd-stack-local
+      description: Cluster token used by the local verification stack.
+    allow-none-authentication:
+      type: string
+      env: ALLOW_NONE_AUTHENTICATION
+      value: "yes"
+      description: Local-only setting that disables etcd authentication for external verification.
+    root-password:
+      type: string
+      env: ETCD_ROOT_PASSWORD
+      value: ""
+      description: Sensitive etcd root password intentionally empty only because this local verification flavor enables no-auth mode.
+    data-volume-name:
+      type: string
+      value: etcd-stack-local-member2
+      description: Monk volume subdirectory used for local member two data.
+  connections:
+    member1:
+      target: etcd/stack-local-member1
+      service: peer
+      description: Private peer service for local member one.
+    member2:
+      target: etcd/stack-local-member2
+      service: peer
+      description: Private peer service for local member two.
+    member3:
+      target: etcd/stack-local-member3
+      service: peer
+      description: Private peer service for local member three.
+  checks:
+    readiness:
+      code: http-get-service("etcd/stack-local-member2", "client", "/health") get-member("status") 200 eq?
+      period: 10
+      initialDelay: 30
+      attempts: 40
+
+stack-local-member3:
+  defines: runnable
+  inherits: etcd/base
+  metadata:
+    name: etcd Local Stack Member 3
+    description: Local verification etcd member three. It remains private and participates in the three-member cluster.
+    tags: etcd, key-value, distributed-database, raft, standalone, local
+    website: https://etcd.io/
+    source: https://github.com/etcd-io/etcd
+    publisher: monk.io
+    icon: https://github.com/etcd-io/etcd/raw/main/logos/etcd-horizontal-color.svg
+    private: false
+  variables:
+    member-name:
+      type: string
+      env: ETCD_NAME
+      value: stack-local-member3
+      description: Unique etcd member name for local stack member three.
+    member1-host:
+      type: string
+      value: <- connection-hostname("member1")
+      description: Monk connection hostname for local member one.
+    member2-host:
+      type: string
+      value: <- connection-hostname("member2")
+      description: Monk connection hostname for local member two.
+    member3-host:
+      type: string
+      value: <- connection-hostname("member3")
+      description: Monk connection hostname for local member three.
+    advertise-client-urls:
+      type: string
+      env: ETCD_ADVERTISE_CLIENT_URLS
+      value: <- `http://${member3-host}:${client-port}`
+      description: Client URL advertised by local member three.
+    initial-advertise-peer-urls:
+      type: string
+      env: ETCD_INITIAL_ADVERTISE_PEER_URLS
+      value: <- `http://${member3-host}:${peer-port}`
+      description: Peer URL advertised by local member three.
+    initial-cluster:
+      type: string
+      env: ETCD_INITIAL_CLUSTER
+      value: <- `stack-local-member1=http://${member1-host}:${peer-port},stack-local-member2=http://${member2-host}:${peer-port},stack-local-member3=http://${member3-host}:${peer-port}`
+      description: Three-member initial cluster map for the local verification stack.
+    initial-cluster-token:
+      type: string
+      env: ETCD_INITIAL_CLUSTER_TOKEN
+      value: etcd-stack-local
+      description: Cluster token used by the local verification stack.
+    allow-none-authentication:
+      type: string
+      env: ALLOW_NONE_AUTHENTICATION
+      value: "yes"
+      description: Local-only setting that disables etcd authentication for external verification.
+    root-password:
+      type: string
+      env: ETCD_ROOT_PASSWORD
+      value: ""
+      description: Sensitive etcd root password intentionally empty only because this local verification flavor enables no-auth mode.
+    data-volume-name:
+      type: string
+      value: etcd-stack-local-member3
+      description: Monk volume subdirectory used for local member three data.
+  connections:
+    member1:
+      target: etcd/stack-local-member1
+      service: peer
+      description: Private peer service for local member one.
+    member2:
+      target: etcd/stack-local-member2
+      service: peer
+      description: Private peer service for local member two.
+    member3:
+      target: etcd/stack-local-member3
+      service: peer
+      description: Private peer service for local member three.
+  checks:
+    readiness:
+      code: http-get-service("etcd/stack-local-member3", "client", "/health") get-member("status") 200 eq?
+      period: 10
+      initialDelay: 30
+      attempts: 40
+
+stack-local:
+  defines: process-group
+  metadata:
+    name: etcd Local Standalone Stack
+    description: |
+      Local verification flavor for the standalone etcd stack. It runs three
+      members with persistent storage and publishes only member one on localhost
+      port 12379 because Monk ingress is not available on local targets.
+    tags: etcd, key-value, distributed-database, raft, standalone, local
+    website: https://etcd.io/
+    source: https://github.com/etcd-io/etcd
+    publisher: monk.io
+    icon: https://github.com/etcd-io/etcd/raw/main/logos/etcd-horizontal-color.svg
+    private: false
+  runnable-list:
+    - etcd/stack-local-member1
+    - etcd/stack-local-member2
+    - etcd/stack-local-member3

@@ -1,0 +1,4 @@
+LOAD etcd.yaml
+LOAD etcd-example.yaml
+LOAD etcd-stack.yaml
+ENTRY etcd/stack-local
